@@ -117,6 +117,10 @@ export const CarruselEntradas = () => {
       onRequestChange={setActiveSlideIndex}
       itemsToShow={itemsToShow}
       itemsToScroll={1}
+      // Siempre hay más noticias que las visibles. Sin esto, la v10 puede medir
+      // antes de tiempo, creer que caben todas y ocultar los botones.
+      hideNavIfAllVisible={false}
+      disableNavIfAllVisible={false}
       forwardBtnProps={{
         // Here you can also pass className, or any other button element attributes
         style: { ...style, right: itemsToShow === 1 ? '3rem' : '-2.4rem'  },
@@ -242,6 +246,8 @@ export const CarruselInicio = () => {
     onRequestChange={setActiveSlideIndex}
     itemsToShow={1}
     itemsToScroll={1}
+    hideNavIfAllVisible={false}
+    disableNavIfAllVisible={false}
     forwardBtnProps={{
       // Here you can also pass className, or any other button element attributes
       style: { ...style, right: 1 === 1 ? '3rem' : '-1.4rem'  },

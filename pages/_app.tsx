@@ -24,10 +24,10 @@ export default function App({ Component, pageProps }: AppProps) {
       <meta property="og:image:height" content="500"/>
       <meta property="og:image:alt" content="Matiz Logo"/>
       <meta name="description" content="El Paisa Internacional | Somos una cadena de restaurantes, de platos marinos y criollos, que brindamos un ambiente agradable para diversos gustos, basados en un servicio personalizado, productos de calidad. En Trujillo, Perú."/>
-      <link rel="canonical" href="https://elpaisa.pe/"/>
+      <link rel="canonical" href="https://elpaisa.com.pe/"/>
       <meta property="og:title" content="El Paisa Internacional | Somos una cadena de restaurantes, de platos marinos y criollos, que brindamos un ambiente agradable para diversos gustos, basados en un servicio personalizado, productos de calidad. En Trujillo, Perú."/>
       <meta property="og:description" content="El Paisa Internacional | Somos una cadena de restaurantes, de platos marinos y criollos, que brindamos un ambiente agradable para diversos gustos, basados en un servicio personalizado, productos de calidad. En Trujillo, Perú."/>
-      <meta property="og:url" content="https://elpaisa.pe/"/>
+      <meta property="og:url" content="https://elpaisa.com.pe/"/>
       <meta property="og:site_name" content="El Paisa | Restaurant Turístico"/> 
       <link rel="stylesheet" href="/libs/fontello-embedded.css"/>
     </Head>

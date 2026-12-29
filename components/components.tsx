@@ -1,7 +1,9 @@
 import { useRouter } from 'next/router'
-import React, { CSSProperties, DetailedHTMLProps, FC, ImgHTMLAttributes, PropsWithChildren, RefObject, useEffect, useRef, useState } from "react"
+import React, { ComponentProps, CSSProperties, FC, PropsWithChildren, RefObject, useEffect, useRef, useState } from "react"
 
-export const ImgDesk = (props: DetailedHTMLProps<ImgHTMLAttributes<HTMLImageElement>,HTMLImageElement>) => {
+type ImgProps = ComponentProps<'img'> & { src?: string }
+
+export const ImgDesk = (props: ImgProps) => {
   return <picture style={{ display: 'contents' }}>
     <source srcSet={"images/blank.png"} media="(max-width: 550px)" />
     <source srcSet={props.src} media="(min-width: 550px)" />
@@ -9,7 +11,7 @@ export const ImgDesk = (props: DetailedHTMLProps<ImgHTMLAttributes<HTMLImageElem
   </picture>
 }
 
-export const ImgMob = (props: DetailedHTMLProps<ImgHTMLAttributes<HTMLImageElement>,HTMLImageElement>) => {
+export const ImgMob = (props: ImgProps) => {
   return  <picture style={{ display: 'contents' }}>
     <source srcSet={props.src} media="(max-width: 550px)" />
     <source srcSet={"images/blank.png"} media="(min-width: 550px)" />
@@ -19,7 +21,7 @@ export const ImgMob = (props: DetailedHTMLProps<ImgHTMLAttributes<HTMLImageEleme
 
 export const MenuBar = () => {
   const router = useRouter()
-  const menuRef = useRef<HTMLDivElement>()
+  const menuRef = useRef<HTMLDivElement>(null)
   const [menuSelected, setMenuSelected] = useState("Inicio") 
   
   useEffect(() => {
@@ -118,7 +120,7 @@ export const MenuBar = () => {
       <div><span>Teléfonos (+44)216410</span></div>
     </div>
     <div>
-      <div>Contacto: contacto@elpaisa.pe</div>
+      <div>Contacto: contacto@elpaisa.com.pe</div>
     </div>
   </div>
   <div className="menu1 inline ac mob-0" ref={menuRef}>
@@ -213,7 +215,7 @@ export const FooterBar = () => {
           <span className="mB02">RUC: 20518902301</span>
           <span className="mB02">Cadena de restaurantes de comida marina y criolla.</span>
           <span className="red">E-Mail :</span>
-          <span>ventas@elpaisa.pe</span>
+          <span>ventas@elpaisa.com.pe</span>
         </div>
       </div>
     </div>
@@ -224,7 +226,7 @@ export const FooterBar = () => {
 }
 
 export interface IBackgroundParallax {
-  children: JSX.Element
+  children: React.JSX.Element
   reverse?: boolean
   offset?: number
 }
@@ -299,14 +301,14 @@ export const BackgroundParallax = (props: IBackgroundParallax) => {
   
   return <>
     { React.cloneElement(props.children, {
-        ref: (ref) => (THIS.element = ref)
+        ref: (ref) => { THIS.element = ref }
       })
     }
   </>
 }
 
 interface IContentParallax {
-  children: JSX.Element
+  children: React.JSX.Element
   disappearOffset?: number
   offset?: number
 }
@@ -378,7 +380,7 @@ export const ContentParallax = (props: IContentParallax) => {
   
   return <>
     { React.cloneElement(props.children, {
-        ref: (ref) => (THIS.element = ref)
+        ref: (ref) => { THIS.element = ref }
       })
     }
   </>

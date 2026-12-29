@@ -1,18 +1,22 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: 'export',
-  // distDir: 'dist',
   reactStrictMode: true,
   images: {
     unoptimized: true
   },
-  webpack: (config) => {
-    config.module.rules.push({
-      test: /\.svg$/,
-      use: ['raw-loader'/*,'svg-loader'*/],
-    });
-    // config.resolveLoader.alias['svg-loader'] = path.resolve('./loaders/svgloader')
-    return config;
+  turbopack: {
+    // Los .svg se importan como texto; parseSVG() los convierte en data URI.
+    rules: {
+      '*.svg': { type: 'raw' },
+    },
+  },
+  // Evita que "next dev" genere un AGENTS.md en el repositorio.
+  agentRules: false,
+  experimental: {
+    agentUpgrade: false,
+    // Necesario para validar los tipos con TypeScript 7.
+    useTypeScriptCli: true,
   },
 }
 

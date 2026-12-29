@@ -467,7 +467,7 @@ iframe {
 /*reservas*/
 .reservas {
   height: calc(26vh + 26vw);
-  filter: blur(5); position: relative;
+  position: relative;
 }
 .reservas .capa4 {
   width: 100%; height: 100%;

@@ -9,10 +9,10 @@
  *
  * Uso:
  *   bun run scripts/carta-to-avif.ts
- *   bun run scripts/carta-to-avif.ts --pdf "public/carta/CARTA 2026_ok.pdf" --width 1400 --quality 62
+ *   bun run scripts/carta-to-avif.ts --pdf "carta/CARTA 2026_ok.pdf" --width 1400 --quality 62
  *
  * Opciones:
- *   --pdf <ruta>      PDF de entrada (default: el único .pdf en public/carta)
+ *   --pdf <ruta>      PDF de entrada (default: el único .pdf en carta/)
  *   --out <carpeta>   Carpeta de salida (default: public/carta)
  *   --prefix <texto>  Prefijo de los archivos (default: carta_page_)
  *   --width <px>      Ancho de la imagen en píxeles (default: 1400)
@@ -20,12 +20,11 @@
  *   --speed <0-10>    Velocidad del encoder, 0 = más lento/mejor (default: 4)
  *   --yuv <444|420>   Submuestreo de color (default: 444, mejor para texto)
  *   --keep            No borrar los .avif previos de la carpeta de salida
- *   --no-docs         No sincronizar los avif hacia docs/carta
  *   --dry-run         Solo muestra lo que haría
  */
 
 import { existsSync } from "node:fs";
-import { mkdir, readdir, rm, copyFile, stat } from "node:fs/promises";
+import { mkdir, readdir, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -62,6 +61,8 @@ const num = (key: string, fallback: number) => {
   return value;
 };
 
+// El PDF original vive fuera de public/ para que no se publique en el sitio.
+const PDF_DIR = path.join(ROOT, "carta");
 const OUT_DIR = path.resolve(ROOT, String(args.out ?? "public/carta"));
 const PREFIX = String(args.prefix ?? "carta_page_");
 const WIDTH = num("width", 1400);
@@ -69,7 +70,6 @@ const QUALITY = num("quality", 58);
 const SPEED = num("speed", 4);
 const YUV = String(args.yuv ?? "444");
 const KEEP_OLD = args.keep === true;
-const SYNC_DOCS = args.docs !== false && args["no-docs"] !== true;
 const DRY_RUN = args["dry-run"] === true;
 
 // ---------------------------------------------------------------- helpers
@@ -116,18 +116,18 @@ async function findPdf(): Promise<string> {
     if (!existsSync(pdf)) throw new Error(`No existe el PDF: ${pdf}`);
     return pdf;
   }
-  const candidates = (await readdir(OUT_DIR))
+  const candidates = (await readdir(PDF_DIR))
     .filter((file) => file.toLowerCase().endsWith(".pdf"))
     .sort();
   if (candidates.length === 0) {
-    throw new Error(`No hay ningún .pdf en ${OUT_DIR}. Usar --pdf <ruta>`);
+    throw new Error(`No hay ningún .pdf en ${PDF_DIR}. Usar --pdf <ruta>`);
   }
   if (candidates.length > 1) {
     throw new Error(
-      `Hay varios .pdf en ${OUT_DIR} (${candidates.join(", ")}). Especificar cuál con --pdf <ruta>`,
+      `Hay varios .pdf en ${PDF_DIR} (${candidates.join(", ")}). Especificar cuál con --pdf <ruta>`,
     );
   }
-  return path.join(OUT_DIR, candidates[0]);
+  return path.join(PDF_DIR, candidates[0]);
 }
 
 async function pageCount(pdf: string): Promise<number> {
@@ -210,18 +210,5 @@ console.log(
   `\nListo: ${pages} imágenes · ${kb(total)} en total · ` +
   `${((Date.now() - started) / 1000).toFixed(1)}s`,
 );
-
-// docs/ es la salida publicada (GitHub Pages) y build.js copia sin borrar,
-// así que se sincroniza aquí para que no queden imágenes viejas.
-const docsDir = path.join(ROOT, "docs", "carta");
-if (SYNC_DOCS && existsSync(docsDir)) {
-  const stale = (await readdir(docsDir)).filter((file) => file.endsWith(".avif"));
-  await Promise.all(stale.map((file) => rm(path.join(docsDir, file))));
-  for (const page of Array.from({ length: pages }, (_, index) => index + 1)) {
-    const file = `${PREFIX}${page}.avif`;
-    await copyFile(path.join(OUT_DIR, file), path.join(docsDir, file));
-  }
-  console.log(`docs/carta sincronizado (${stale.length} viejas borradas, ${pages} copiadas)`);
-}
 
 console.log(`\nRecuerda que pages/carta.tsx debe listar ${pages} páginas ("${PREFIX}N").`);
